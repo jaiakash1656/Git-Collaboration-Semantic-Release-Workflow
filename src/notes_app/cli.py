@@ -90,6 +90,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     search_parser.add_argument("--tag", default=None, help="Filter matches by tag.")
 
+    delete_parser = subparsers.add_parser("delete", help="Delete a note by ID.")
+    delete_parser.add_argument("note_id", type=int, help="Numeric ID of the note.")
+
+    subparsers.add_parser("stats", help="Display summary statistics for saved notes.")
+
     return parser
 
 
@@ -143,6 +148,28 @@ def main(
                 return 0
             for note in matches:
                 print(format_note_summary(note), file=out)
+            return 0
+
+        if args.command == "delete":
+            deleted = storage.delete_note(args.note_id)
+            if not deleted:
+                print(f"Note #{args.note_id} not found.", file=err)
+                return 1
+            print(f"Deleted note #{args.note_id}.", file=out)
+            return 0
+
+        if args.command == "stats":
+            stats = storage.get_stats()
+            print(f"Total notes:    {stats['total_notes']}", file=out)
+            print(f"Tagged notes:   {stats['tagged_notes']}", file=out)
+            print(f"Untagged notes: {stats['untagged_notes']}", file=out)
+            if stats["tag_counts"]:
+                tag_summary = ", ".join(
+                    f"{tag} ({count})" for tag, count in stats["tag_counts"].items()
+                )
+                print(f"Tags:           {tag_summary}", file=out)
+            else:
+                print("Tags:           (none)", file=out)
             return 0
     except StorageError as exc:
         print(f"Error: {exc}", file=err)

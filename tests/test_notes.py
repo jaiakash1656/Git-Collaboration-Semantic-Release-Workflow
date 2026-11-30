@@ -208,5 +208,62 @@ class StorageEdgeCaseTests(unittest.TestCase):
             storage.load_notes()
 
 
+class DeleteAndStatsTests(unittest.TestCase):
+    """Tests for note deletion and summary statistics."""
+
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temp_dir.name) / "notes.json"
+        self.storage = NoteStorage(self.db_path)
+
+    def tearDown(self) -> None:
+        self.temp_dir.cleanup()
+
+    def run_cli(self, *args: str) -> tuple[int, str, str]:
+        out = io.StringIO()
+        err = io.StringIO()
+        code = main(["--db", str(self.db_path), *args], stdout=out, stderr=err)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_delete_note_removes_target_and_handles_missing_id(self) -> None:
+        first = self.storage.add_note("Keep", tags=["core"])
+        second = self.storage.add_note("Remove", tags=["temp"])
+
+        self.assertTrue(self.storage.delete_note(second.id))
+        self.assertFalse(self.storage.delete_note(999))
+        self.assertEqual([n.id for n in self.storage.list_notes()], [first.id])
+
+    def test_get_stats_summarizes_counts_and_tags(self) -> None:
+        self.storage.add_note("One", tags=["git", "ci"])
+        self.storage.add_note("Two", tags=["git"])
+        self.storage.add_note("Three")
+
+        stats = self.storage.get_stats()
+        self.assertEqual(stats["total_notes"], 3)
+        self.assertEqual(stats["tagged_notes"], 2)
+        self.assertEqual(stats["untagged_notes"], 1)
+        self.assertEqual(stats["tag_counts"], {"ci": 1, "git": 2})
+        self.assertIsNotNone(stats["latest_updated_at"])
+
+    def test_cli_delete_and_stats_commands(self) -> None:
+        self.run_cli("add", "Alpha", "--tags", "git")
+        self.run_cli("add", "Beta")
+
+        code, out, _ = self.run_cli("stats")
+        self.assertEqual(code, 0)
+        self.assertIn("Total notes:    2", out)
+        self.assertIn("Tagged notes:   1", out)
+        self.assertIn("Untagged notes: 1", out)
+        self.assertIn("git (1)", out)
+
+        code, out, _ = self.run_cli("delete", "2")
+        self.assertEqual(code, 0)
+        self.assertIn("Deleted note #2.", out)
+
+        code, _, err = self.run_cli("delete", "2")
+        self.assertEqual(code, 1)
+        self.assertIn("Note #2 not found.", err)
+
+
 if __name__ == "__main__":
     unittest.main()
