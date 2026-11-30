@@ -110,6 +110,18 @@ class NoteCliTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Note #42 not found.", err)
 
+    def test_cli_add_rejects_blank_and_whitespace_titles(self) -> None:
+        for invalid_title in ("", "   \t  "):
+            with self.subTest(title=repr(invalid_title)):
+                code, out, err = self.run_cli("add", invalid_title)
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn("Note title cannot be blank.", err)
+
+        code, out, _ = self.run_cli("list")
+        self.assertEqual(code, 0)
+        self.assertIn("No notes found.", out)
+
 
 if __name__ == "__main__":
     unittest.main()

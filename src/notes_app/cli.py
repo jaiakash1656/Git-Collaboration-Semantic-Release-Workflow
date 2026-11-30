@@ -93,8 +93,12 @@ def main(
     storage = NoteStorage(resolve_db_path(args.db))
 
     if args.command == "add":
+        title = args.title.strip()
+        if not title:
+            print("Error: Note title cannot be blank.", file=err)
+            return 2
         note = storage.add_note(
-            title=args.title,
+            title=title,
             body=args.body,
             tags=parse_tags(args.tags),
         )
