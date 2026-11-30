@@ -11,6 +11,10 @@ from .models import Note
 DEFAULT_DB_PATH = Path.home() / ".notes_app" / "notes.json"
 
 
+class StorageError(ValueError):
+    """Raised when the notes JSON storage file is malformed or unreadable."""
+
+
 class NoteStorage:
     """Persist and query Note records stored in a JSON file."""
 
@@ -22,11 +26,35 @@ class NoteStorage:
         if not self.path.exists():
             return []
         raw = self.path.read_text(encoding="utf-8")
-        data = json.loads(raw)
-        return [Note.from_dict(item) for item in data]
+        if not raw.strip():
+            return []
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise StorageError(
+                f"Corrupt notes JSON in '{self.path}': {exc.msg}"
+            ) from exc
+        if not isinstance(data, list):
+            raise StorageError(
+                f"Corrupt notes JSON in '{self.path}': expected a JSON list."
+            )
+        notes: list[Note] = []
+        for item in data:
+            if not isinstance(item, dict):
+                raise StorageError(
+                    f"Invalid note entry in '{self.path}': expected an object."
+                )
+            try:
+                notes.append(Note.from_dict(item))
+            except (KeyError, TypeError, ValueError) as exc:
+                raise StorageError(
+                    f"Invalid note record in '{self.path}': {exc}"
+                ) from exc
+        return notes
 
     def save_notes(self, notes: list[Note]) -> None:
-        """Write the full list of notes to the JSON store."""
+        """Write the full list of notes to the JSON store, creating parent dirs."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = [note.to_dict() for note in notes]
         self.path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
@@ -65,4 +93,4 @@ class NoteStorage:
         return None
 
 
-__all__ = ["DEFAULT_DB_PATH", "NoteStorage"]
+__all__ = ["DEFAULT_DB_PATH", "NoteStorage", "StorageError"]

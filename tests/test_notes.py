@@ -9,7 +9,7 @@ from pathlib import Path
 
 from notes_app.cli import main
 from notes_app.models import Note, normalize_tags
-from notes_app.storage import NoteStorage
+from notes_app.storage import NoteStorage, StorageError
 
 
 class NoteModelTests(unittest.TestCase):
@@ -121,6 +121,56 @@ class NoteCliTests(unittest.TestCase):
         code, out, _ = self.run_cli("list")
         self.assertEqual(code, 0)
         self.assertIn("No notes found.", out)
+
+
+class StorageEdgeCaseTests(unittest.TestCase):
+    """Tests for missing parent directories and corrupt JSON handling."""
+
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp_dir.name)
+
+    def tearDown(self) -> None:
+        self.temp_dir.cleanup()
+
+    def test_save_auto_creates_missing_parent_directories(self) -> None:
+        nested_db = self.root / "nested" / "data" / "notes.json"
+        storage = NoteStorage(nested_db)
+
+        note = storage.add_note("Nested Note", body="Auto-created parent dir")
+        self.assertTrue(nested_db.exists())
+        self.assertEqual(note.id, 1)
+        self.assertEqual(len(storage.list_notes()), 1)
+
+    def test_empty_file_returns_empty_note_list(self) -> None:
+        db_path = self.root / "empty.json"
+        db_path.write_text("   \n", encoding="utf-8")
+        storage = NoteStorage(db_path)
+
+        self.assertEqual(storage.list_notes(), [])
+
+    def test_malformed_json_raises_storage_error_and_cli_reports_cleanly(self) -> None:
+        db_path = self.root / "corrupt.json"
+        db_path.write_text("{not valid json", encoding="utf-8")
+        storage = NoteStorage(db_path)
+
+        with self.assertRaises(StorageError):
+            storage.load_notes()
+
+        out = io.StringIO()
+        err = io.StringIO()
+        code = main(["--db", str(db_path), "list"], stdout=out, stderr=err)
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("Error: Corrupt notes JSON", err.getvalue())
+
+    def test_non_list_json_raises_storage_error(self) -> None:
+        db_path = self.root / "object.json"
+        db_path.write_text('{"unexpected": true}', encoding="utf-8")
+        storage = NoteStorage(db_path)
+
+        with self.assertRaises(StorageError):
+            storage.load_notes()
 
 
 if __name__ == "__main__":

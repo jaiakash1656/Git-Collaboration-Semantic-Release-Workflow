@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Sequence, TextIO
 
 from .models import Note
-from .storage import DEFAULT_DB_PATH, NoteStorage
+from .storage import DEFAULT_DB_PATH, NoteStorage, StorageError
 
 
 def resolve_db_path(explicit_path: str | None) -> Path:
@@ -92,35 +92,39 @@ def main(
     args = parser.parse_args(list(argv) if argv is not None else None)
     storage = NoteStorage(resolve_db_path(args.db))
 
-    if args.command == "add":
-        title = args.title.strip()
-        if not title:
-            print("Error: Note title cannot be blank.", file=err)
-            return 2
-        note = storage.add_note(
-            title=title,
-            body=args.body,
-            tags=parse_tags(args.tags),
-        )
-        print(f"Created note #{note.id}: {note.title}", file=out)
-        return 0
-
-    if args.command == "list":
-        notes = storage.list_notes()
-        if not notes:
-            print("No notes found.", file=out)
+    try:
+        if args.command == "add":
+            title = args.title.strip()
+            if not title:
+                print("Error: Note title cannot be blank.", file=err)
+                return 2
+            note = storage.add_note(
+                title=title,
+                body=args.body,
+                tags=parse_tags(args.tags),
+            )
+            print(f"Created note #{note.id}: {note.title}", file=out)
             return 0
-        for note in notes:
-            print(format_note_summary(note), file=out)
-        return 0
 
-    if args.command == "show":
-        note = storage.get_note(args.note_id)
-        if note is None:
-            print(f"Note #{args.note_id} not found.", file=err)
-            return 1
-        print(format_note_detail(note), file=out)
-        return 0
+        if args.command == "list":
+            notes = storage.list_notes()
+            if not notes:
+                print("No notes found.", file=out)
+                return 0
+            for note in notes:
+                print(format_note_summary(note), file=out)
+            return 0
+
+        if args.command == "show":
+            note = storage.get_note(args.note_id)
+            if note is None:
+                print(f"Note #{args.note_id} not found.", file=err)
+                return 1
+            print(format_note_detail(note), file=out)
+            return 0
+    except StorageError as exc:
+        print(f"Error: {exc}", file=err)
+        return 1
 
     parser.print_help(file=err)
     return 2
