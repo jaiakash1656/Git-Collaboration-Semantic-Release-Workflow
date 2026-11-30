@@ -81,9 +81,13 @@ class NoteStorage:
         self.save_notes(notes)
         return note
 
-    def list_notes(self) -> list[Note]:
-        """Return all stored notes ordered by ID."""
-        return sorted(self.load_notes(), key=lambda note: note.id)
+    def list_notes(self, tag: str | None = None) -> list[Note]:
+        """Return stored notes ordered by ID, optionally filtered by tag."""
+        notes = sorted(self.load_notes(), key=lambda note: note.id)
+        if tag is None:
+            return notes
+        target = tag.strip().lower()
+        return [note for note in notes if target in note.tags]
 
     def get_note(self, note_id: int) -> Note | None:
         """Return a single note by ID, or None if not found."""
@@ -91,6 +95,23 @@ class NoteStorage:
             if note.id == note_id:
                 return note
         return None
+
+    def search_notes(self, query: str = "", tag: str | None = None) -> list[Note]:
+        """Search notes by case-insensitive keyword in title/body and optional tag."""
+        needle = query.strip().lower()
+        candidates = self.list_notes(tag=tag)
+        if not needle:
+            return candidates
+        return [
+            note
+            for note in candidates
+            if needle in note.title.lower() or needle in note.body.lower()
+        ]
+
+    def list_tags(self) -> list[str]:
+        """Return a sorted list of unique tags used across all notes."""
+        unique_tags = {tag for note in self.load_notes() for tag in note.tags}
+        return sorted(unique_tags)
 
 
 __all__ = ["DEFAULT_DB_PATH", "NoteStorage", "StorageError"]

@@ -62,6 +62,24 @@ class NoteStorageTests(unittest.TestCase):
     def test_get_note_returns_none_for_unknown_id(self) -> None:
         self.assertIsNone(self.storage.get_note(99))
 
+    def test_list_notes_filters_by_tag_and_lists_unique_tags(self) -> None:
+        self.storage.add_note("CI Setup", tags=["ci", "git"])
+        self.storage.add_note("Release Guide", tags=["release", "git"])
+
+        git_notes = self.storage.list_notes(tag="GIT")
+        self.assertEqual([note.title for note in git_notes], ["CI Setup", "Release Guide"])
+        self.assertEqual(self.storage.list_tags(), ["ci", "git", "release"])
+
+    def test_search_notes_by_keyword_and_tag(self) -> None:
+        self.storage.add_note("Merge Guide", body="Resolve conflicts carefully", tags=["git"])
+        self.storage.add_note("Tagging", body="Use annotated SemVer tags", tags=["release"])
+
+        by_body = self.storage.search_notes("conflict")
+        self.assertEqual([note.title for note in by_body], ["Merge Guide"])
+
+        combined = self.storage.search_notes("tags", tag="release")
+        self.assertEqual([note.title for note in combined], ["Tagging"])
+
 
 class NoteCliTests(unittest.TestCase):
     """Tests for the Notes CLI commands."""
@@ -121,6 +139,23 @@ class NoteCliTests(unittest.TestCase):
         code, out, _ = self.run_cli("list")
         self.assertEqual(code, 0)
         self.assertIn("No notes found.", out)
+
+    def test_cli_search_and_list_tag_filter(self) -> None:
+        self.run_cli("add", "PR Workflow", "--body", "Open pull requests", "--tags", "git,pr")
+        self.run_cli("add", "SemVer Notes", "--body", "Tag v0.2.0", "--tags", "release")
+
+        code, out, _ = self.run_cli("list", "--tag", "pr")
+        self.assertEqual(code, 0)
+        self.assertIn("PR Workflow", out)
+        self.assertNotIn("SemVer Notes", out)
+
+        code, out, _ = self.run_cli("search", "pull")
+        self.assertEqual(code, 0)
+        self.assertIn("#1: PR Workflow", out)
+
+        code, out, _ = self.run_cli("search", "nonexistent")
+        self.assertEqual(code, 0)
+        self.assertIn("No matching notes found.", out)
 
 
 class StorageEdgeCaseTests(unittest.TestCase):
