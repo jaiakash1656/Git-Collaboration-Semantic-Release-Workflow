@@ -72,10 +72,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Comma-separated list of tags (e.g. git,workflow).",
     )
 
-    subparsers.add_parser("list", help="List saved notes.")
+    list_parser = subparsers.add_parser("list", help="List saved notes.")
+    list_parser.add_argument("--tag", default=None, help="Filter notes by tag.")
 
     show_parser = subparsers.add_parser("show", help="Show full details of a note.")
     show_parser.add_argument("note_id", type=int, help="Numeric ID of the note.")
+
+    search_parser = subparsers.add_parser(
+        "search",
+        help="Search notes by keyword and optional tag.",
+    )
+    search_parser.add_argument(
+        "query",
+        nargs="?",
+        default="",
+        help="Keyword to match in note title or body.",
+    )
+    search_parser.add_argument("--tag", default=None, help="Filter matches by tag.")
 
     return parser
 
@@ -107,7 +120,7 @@ def main(
             return 0
 
         if args.command == "list":
-            notes = storage.list_notes()
+            notes = storage.list_notes(tag=args.tag)
             if not notes:
                 print("No notes found.", file=out)
                 return 0
@@ -121,6 +134,15 @@ def main(
                 print(f"Note #{args.note_id} not found.", file=err)
                 return 1
             print(format_note_detail(note), file=out)
+            return 0
+
+        if args.command == "search":
+            matches = storage.search_notes(query=args.query, tag=args.tag)
+            if not matches:
+                print("No matching notes found.", file=out)
+                return 0
+            for note in matches:
+                print(format_note_summary(note), file=out)
             return 0
     except StorageError as exc:
         print(f"Error: {exc}", file=err)
