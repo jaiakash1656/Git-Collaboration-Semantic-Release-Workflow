@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from .models import Note
 
@@ -91,6 +91,34 @@ class NoteStorage:
             if note.id == note_id:
                 return note
         return None
+
+    def delete_note(self, note_id: int) -> bool:
+        """Delete a note by ID. Returns True if deleted, False if not found."""
+        notes = self.load_notes()
+        remaining = [note for note in notes if note.id != note_id]
+        if len(remaining) == len(notes):
+            return False
+        self.save_notes(remaining)
+        return True
+
+    def get_stats(self) -> dict[str, Any]:
+        """Compute summary statistics across all stored notes."""
+        notes = self.load_notes()
+        tag_counts: dict[str, int] = {}
+        tagged_notes = 0
+        for note in notes:
+            if note.tags:
+                tagged_notes += 1
+            for tag in note.tags:
+                tag_counts[tag] = tag_counts.get(tag, 0) + 1
+        latest_updated = max((note.updated_at for note in notes), default=None)
+        return {
+            "total_notes": len(notes),
+            "tagged_notes": tagged_notes,
+            "untagged_notes": len(notes) - tagged_notes,
+            "tag_counts": dict(sorted(tag_counts.items())),
+            "latest_updated_at": latest_updated,
+        }
 
 
 __all__ = ["DEFAULT_DB_PATH", "NoteStorage", "StorageError"]
