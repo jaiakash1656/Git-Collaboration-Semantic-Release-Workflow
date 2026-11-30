@@ -1,0 +1,126 @@
+"""Command-line interface for the modular Notes CLI application."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+from typing import Sequence, TextIO
+
+from .models import Note
+from .storage import DEFAULT_DB_PATH, NoteStorage
+
+
+def resolve_db_path(explicit_path: str | None) -> Path:
+    """Resolve the database path from CLI flag, environment, or default."""
+    if explicit_path:
+        return Path(explicit_path)
+    env_path = os.environ.get("NOTES_DB_PATH")
+    if env_path:
+        return Path(env_path)
+    return DEFAULT_DB_PATH
+
+
+def parse_tags(raw_tags: str | None) -> list[str]:
+    """Parse a comma-separated tag list into individual tag strings."""
+    if not raw_tags:
+        return []
+    return [part.strip() for part in raw_tags.split(",") if part.strip()]
+
+
+def format_note_summary(note: Note) -> str:
+    """Format a compact single-line summary for a note."""
+    tags_label = f" [{', '.join(note.tags)}]" if note.tags else ""
+    return f"#{note.id}: {note.title}{tags_label}"
+
+
+def format_note_detail(note: Note) -> str:
+    """Format full multi-line details for a note."""
+    tags_value = ", ".join(note.tags) if note.tags else "(none)"
+    lines = [
+        f"ID:         {note.id}",
+        f"Title:      {note.title}",
+        f"Tags:       {tags_value}",
+        f"Created At: {note.created_at}",
+        f"Updated At: {note.updated_at}",
+    ]
+    if note.body:
+        lines.extend(["", note.body])
+    return "\n".join(lines)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build and configure the argument parser for the Notes CLI."""
+    parser = argparse.ArgumentParser(
+        prog="notes",
+        description="Modular Notes CLI Application",
+    )
+    parser.add_argument(
+        "--db",
+        help="Path to the JSON notes database file.",
+    )
+
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    add_parser = subparsers.add_parser("add", help="Add a new note.")
+    add_parser.add_argument("title", help="Title of the note.")
+    add_parser.add_argument("--body", default="", help="Optional note body text.")
+    add_parser.add_argument(
+        "--tags",
+        default="",
+        help="Comma-separated list of tags (e.g. git,workflow).",
+    )
+
+    subparsers.add_parser("list", help="List saved notes.")
+
+    show_parser = subparsers.add_parser("show", help="Show full details of a note.")
+    show_parser.add_argument("note_id", type=int, help="Numeric ID of the note.")
+
+    return parser
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    stdout: TextIO | None = None,
+    stderr: TextIO | None = None,
+) -> int:
+    """Run the Notes CLI entry point and return an exit status code."""
+    out = stdout or sys.stdout
+    err = stderr or sys.stderr
+    parser = build_parser()
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    storage = NoteStorage(resolve_db_path(args.db))
+
+    if args.command == "add":
+        note = storage.add_note(
+            title=args.title,
+            body=args.body,
+            tags=parse_tags(args.tags),
+        )
+        print(f"Created note #{note.id}: {note.title}", file=out)
+        return 0
+
+    if args.command == "list":
+        notes = storage.list_notes()
+        if not notes:
+            print("No notes found.", file=out)
+            return 0
+        for note in notes:
+            print(format_note_summary(note), file=out)
+        return 0
+
+    if args.command == "show":
+        note = storage.get_note(args.note_id)
+        if note is None:
+            print(f"Note #{args.note_id} not found.", file=err)
+            return 1
+        print(format_note_detail(note), file=out)
+        return 0
+
+    parser.print_help(file=err)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
