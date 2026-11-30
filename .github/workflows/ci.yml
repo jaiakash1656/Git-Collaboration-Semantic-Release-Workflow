@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check for unresolved conflict markers
+        run: |
+          if grep -rnE '^(<<<<<<<|=======|>>>>>>>)( |$)' src tests; then
+            echo "Unresolved Git conflict markers detected!"
+            exit 1
+          fi
+
+      - name: Bytecode compile check
+        run: python -m compileall -q src tests
+
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: |
+          if ls tests/test_*.py >/dev/null 2>&1; then
+            python -m unittest discover -s tests -v
+          else
+            echo "No test files found yet; skipping unittest discovery."
+          fi
