@@ -95,6 +95,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("stats", help="Display summary statistics for saved notes.")
 
+    ui_parser = subparsers.add_parser("ui", help="Launch the Liquid Glass web UI.")
+    ui_parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
+    ui_parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765).")
+    ui_parser.add_argument("--no-open", action="store_true", help="Do not open browser automatically.")
+
     return parser
 
 
@@ -170,6 +175,17 @@ def main(
                 print(f"Tags:           {tag_summary}", file=out)
             else:
                 print("Tags:           (none)", file=out)
+            return 0
+
+        if args.command == "ui":
+            from .web import run_server
+
+            run_server(
+                db_path=storage.path,
+                host=args.host,
+                port=args.port,
+                open_browser=not args.no_open,
+            )
             return 0
     except StorageError as exc:
         print(f"Error: {exc}", file=err)

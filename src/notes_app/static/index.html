@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qevron Notes — Architectural Liquid Glass Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #090b0f;
+      --bg-grid: rgba(255, 255, 255, 0.045);
+      --text-primary: #f4f5f7;
+      --text-secondary: #a1a9b8;
+      --text-muted: #6c7587;
+      --accent: #d4b483;
+      --accent-soft: rgba(212, 180, 131, 0.16);
+      --accent-steel: #7d9cb8;
+      --danger: #e57373;
+      --danger-soft: rgba(229, 115, 115, 0.14);
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+      --glass-bg-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-strong: rgba(255, 255, 255, 0.24);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --input-bg: rgba(8, 10, 14, 0.45);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --num-bg: rgba(212, 180, 131, 0.14);
+      --num-border: rgba(212, 180, 131, 0.35);
+      --orb-1: rgba(212, 180, 131, 0.28);
+      --orb-2: rgba(111, 149, 184, 0.24);
+      --orb-3: rgba(173, 136, 92, 0.16);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-canvas: #efede8;
+      --bg-grid: rgba(18, 21, 27, 0.055);
+      --text-primary: #14171f;
+      --text-secondary: #4a5262;
+      --text-muted: #767f91;
+      --accent: #a67c3c;
+      --accent-soft: rgba(166, 124, 60, 0.14);
+      --accent-steel: #4d708e;
+      --danger: #c63d3d;
+      --danger-soft: rgba(198, 61, 61, 0.12);
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.36));
+      --glass-bg-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.50));
+      --glass-border: rgba(20, 23, 31, 0.10);
+      --glass-border-strong: rgba(20, 23, 31, 0.20);
+      --glass-highlight: rgba(255, 255, 255, 0.90);
+      --glass-shadow: 0 20px 50px rgba(28, 32, 42, 0.10);
+      --input-bg: rgba(255, 255, 255, 0.56);
+      --pill-bg: rgba(20, 23, 31, 0.05);
+      --num-bg: rgba(166, 124, 60, 0.14);
+      --num-border: rgba(166, 124, 60, 0.34);
+      --orb-1: rgba(212, 168, 102, 0.34);
+      --orb-2: rgba(114, 152, 186, 0.28);
+      --orb-3: rgba(190, 150, 95, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Architectural Blueprint Grid + Ambient Liquid Orbs */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+      opacity: 0.9;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 460px;
+      height: 460px;
+      top: -120px;
+      left: -90px;
+      background: radial-gradient(circle, var(--orb-1), transparent 70%);
+    }
+
+    .orb-2 {
+      width: 520px;
+      height: 520px;
+      top: 18%;
+      right: -140px;
+      background: radial-gradient(circle, var(--orb-2), transparent 70%);
+      animation-delay: -7s;
+    }
+
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      bottom: -110px;
+      left: 32%;
+      background: radial-gradient(circle, var(--orb-3), transparent 70%);
+      animation-delay: -14s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(40px, -30px, 0) scale(1.08); }
+    }
+
+    /* Liquid Glass Surface Primitive */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+      border-radius: var(--radius-lg);
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Top Architectural Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 24px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent);
+      background: var(--num-bg);
+      border: 1px solid var(--num-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.7);
+    }
+
+    .btn-glass {
+      appearance: none;
+      border: 1px solid var(--glass-border-strong);
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-glass:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111318;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(229, 115, 115, 0.3);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--danger);
+      background: rgba(229, 115, 115, 0.24);
+    }
+
+    /* Section Headings with Architectural Index Numbers */
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .section-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* KPI Numeric Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--glass-border-strong);
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-step {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--num-bg);
+      border: 1px solid var(--num-border);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 2.35rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .kpi-foot {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .composer-card {
+      padding: 24px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--danger-soft);
+      border: 1px solid rgba(229, 115, 115, 0.35);
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Tag Distribution Panel */
+    .tag-dist {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .tag-dist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .tag-bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .tag-bar-name {
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      overflow: hidden;
+    }
+
+    .tag-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-steel));
+    }
+
+    .tag-bar-count {
+      text-align: right;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Search & Filter Toolbar */
+    .toolbar {
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--pill-bg);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--num-bg);
+      border-color: var(--num-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chip-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    html[data-theme="light"] .chip-count {
+      background: rgba(20, 23, 31, 0.08);
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .note-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .note-card:hover {
+      transform: translateY(-3px);
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+    }
+
+    .note-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-id-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--num-bg);
+      border: 1px solid var(--num-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .note-seq {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .note-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .note-body {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.6em;
+    }
+
+    .note-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      font-size: 0.73rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+
+    .note-card-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-num {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    /* Liquid Glass Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.62);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      padding: 28px;
+      position: relative;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-body {
+      white-space: pre-wrap;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 18px;
+      min-height: 84px;
+    }
+
+    .modal-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+    }
+
+    .metric-box-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .metric-box-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+      .composer-card { position: static; }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .modal-metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="shell">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-mark">Q</div>
+        <div>
+          <div class="brand-title">Qevron Notes</div>
+          <div class="brand-sub">Architectural Liquid Glass Workspace</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-chip">
+          <span class="status-dot"></span>
+          <span id="liveCountChip" class="tabular">00 Notes</span>
+        </div>
+        <button id="themeToggle" class="btn-glass" type="button">Light Mode</button>
+      </div>
+    </header>
+
+    <section aria-label="Metrics Overview">
+      <div class="section-label">
+        <span class="section-index">01 / Telemetry</span>
+        <span id="lastUpdatedLabel" class="section-meta tabular">Last Updated: —</span>
+      </div>
+      <div class="kpi-grid">
+        <article class="glass kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Total Notes</span>
+            <span class="kpi-step">01</span>
+          </div>
+          <div id="kpiTotal" class="kpi-value">0</div>
+          <div class="kpi-foot">Persisted records in JSON store</div>
+        </article>
+        <article class="glass kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Tagged Notes</span>
+            <span class="kpi-step">02</span>
+          </div>
+          <div id="kpiTagged" class="kpi-value">0</div>
+          <div class="kpi-foot">Categorized with 1+ tags</div>
+        </article>
+        <article class="glass kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Untagged Notes</span>
+            <span class="kpi-step">03</span>
+          </div>
+          <div id="kpiUntagged" class="kpi-value">0</div>
+          <div class="kpi-foot">Awaiting tag classification</div>
+        </article>
+        <article class="glass kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Unique Tags</span>
+            <span class="kpi-step">04</span>
+          </div>
+          <div id="kpiTags" class="kpi-value">0</div>
+          <div class="kpi-foot">Distinct normalized labels</div>
+        </article>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <aside class="glass composer-card">
+        <div class="section-label">
+          <span class="section-index">02 / New Note</span>
+          <span id="composerCounter" class="section-meta tabular">0 words · 0 chars</span>
+        </div>
+
+        <form id="noteForm" novalidate>
+          <div id="formError" class="form-error"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="noteTitle">
+              <span>Title</span>
+              <span id="titleChars" class="tabular">0</span>
+            </label>
+            <input id="noteTitle" class="form-control" type="text" placeholder="e.g. Architecture Review" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="noteBody">
+              <span>Body</span>
+              <span id="bodyWords" class="tabular">0 words</span>
+            </label>
+            <textarea id="noteBody" class="form-control" placeholder="Write structured notes..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="noteTags">
+              <span>Tags</span>
+              <span class="tabular">comma-separated</span>
+            </label>
+            <input id="noteTags" class="form-control" type="text" placeholder="git, release, design" />
+          </div>
+
+          <button class="btn-glass btn-primary" type="submit" style="width: 100%; padding: 11px 16px;">
+            + Create Note
+          </button>
+        </form>
+
+        <div class="tag-dist">
+          <div class="section-label" style="margin-bottom: 8px;">
+            <span class="section-index">Tag Distribution</span>
+            <span id="tagDistTotal" class="section-meta tabular">0 total</span>
+          </div>
+          <div id="tagDistList" class="tag-dist-list"></div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="section-label">
+          <span class="section-index">03 / Notes Index</span>
+          <span id="showingCount" class="section-meta tabular">Showing 0 of 0 notes</span>
+        </div>
+
+        <div class="glass toolbar">
+          <div class="search-row">
+            <input id="searchInput" class="form-control search-input" type="search" placeholder="Search notes by keyword in title or body..." />
+            <button id="clearFilters" class="btn-glass" type="button">Reset</button>
+          </div>
+          <div id="filterChips" class="filter-chips"></div>
+        </div>
+
+        <div id="notesContainer" class="notes-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="glass modal-card">
+      <div class="modal-head">
+        <span id="modalIdBadge" class="note-id-badge">#01</span>
+        <button id="closeModal" class="btn-glass" type="button">Close</button>
+      </div>
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <div id="modalTags" class="note-tags" style="margin-bottom: 14px;"></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-metrics">
+        <div class="metric-box">
+          <div class="metric-box-label">Words / Chars</div>
+          <div id="modalWordCount" class="metric-box-val">0 / 0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">Created</div>
+          <div id="modalCreated" class="metric-box-val">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">Updated</div>
+          <div id="modalUpdated" class="metric-box-val">—</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="section-meta tabular" id="modalTagCount">0 tags</span>
+        <button id="modalDeleteBtn" class="btn-glass btn-danger" type="button">Delete Note</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="glass toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      notes: [],
+      stats: { total_notes: 0, tagged_notes: 0, untagged_notes: 0, tag_counts: {}, latest_updated_at: null },
+      tags: [],
+      query: "",
+      activeTag: "",
+      selectedNote: null,
+    };
+
+    const el = {
+      themeToggle: document.getElementById("themeToggle"),
+      liveCountChip: document.getElementById("liveCountChip"),
+      lastUpdatedLabel: document.getElementById("lastUpdatedLabel"),
+      kpiTotal: document.getElementById("kpiTotal"),
+      kpiTagged: document.getElementById("kpiTagged"),
+      kpiUntagged: document.getElementById("kpiUntagged"),
+      kpiTags: document.getElementById("kpiTags"),
+      noteForm: document.getElementById("noteForm"),
+      formError: document.getElementById("formError"),
+      noteTitle: document.getElementById("noteTitle"),
+      noteBody: document.getElementById("noteBody"),
+      noteTags: document.getElementById("noteTags"),
+      titleChars: document.getElementById("titleChars"),
+      bodyWords: document.getElementById("bodyWords"),
+      composerCounter: document.getElementById("composerCounter"),
+      tagDistList: document.getElementById("tagDistList"),
+      tagDistTotal: document.getElementById("tagDistTotal"),
+      showingCount: document.getElementById("showingCount"),
+      searchInput: document.getElementById("searchInput"),
+      clearFilters: document.getElementById("clearFilters"),
+      filterChips: document.getElementById("filterChips"),
+      notesContainer: document.getElementById("notesContainer"),
+      detailModal: document.getElementById("detailModal"),
+      modalIdBadge: document.getElementById("modalIdBadge"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalTags: document.getElementById("modalTags"),
+      modalBody: document.getElementById("modalBody"),
+      modalWordCount: document.getElementById("modalWordCount"),
+      modalCreated: document.getElementById("modalCreated"),
+      modalUpdated: document.getElementById("modalUpdated"),
+      modalTagCount: document.getElementById("modalTagCount"),
+      modalDeleteBtn: document.getElementById("modalDeleteBtn"),
+      closeModal: document.getElementById("closeModal"),
+      toast: document.getElementById("toast"),
+    };
+
+    function padId(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function countWords(text) {
+      const trimmed = (text || "").trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    }
+
+    function showToast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.add("visible");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.toast.classList.remove("visible"), 2600);
+    }
+
+    function updateComposerTelemetry() {
+      const titleLen = el.noteTitle.value.length;
+      const bodyText = el.noteBody.value;
+      const words = countWords(bodyText);
+      el.titleChars.textContent = `${titleLen}`;
+      el.bodyWords.textContent = `${words} words`;
+      el.composerCounter.textContent = `${words} words · ${bodyText.length} chars`;
+    }
+
+    async function fetchNotes() {
+      const params = new URLSearchParams();
+      if (state.query.trim()) params.set("q", state.query.trim());
+      if (state.activeTag) params.set("tag", state.activeTag);
+      const res = await fetch(`/api/notes?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load notes");
+      state.notes = data.notes || [];
+      state.stats = data.stats || state.stats;
+      state.tags = data.tags || [];
+      render();
+    }
+
+    function renderKpis() {
+      const s = state.stats;
+      const total = s.total_notes ?? 0;
+      const uniqueTags = Object.keys(s.tag_counts || {}).length;
+      el.kpiTotal.textContent = String(total);
+      el.kpiTagged.textContent = String(s.tagged_notes ?? 0);
+      el.kpiUntagged.textContent = String(s.untagged_notes ?? 0);
+      el.kpiTags.textContent = String(uniqueTags);
+      el.liveCountChip.textContent = `${padId(total)} ${total === 1 ? "Note" : "Notes"}`;
+      el.lastUpdatedLabel.textContent = `Last Updated: ${formatShortDate(s.latest_updated_at)}`;
+      el.showingCount.textContent = `Showing ${state.notes.length} of ${total} notes`;
+    }
+
+    function renderTagDistribution() {
+      const counts = state.stats.tag_counts || {};
+      const entries = Object.entries(counts);
+      const totalTagUses = entries.reduce((sum, [, c]) => sum + c, 0);
+      el.tagDistTotal.textContent = `${totalTagUses} total`;
+
+      if (!entries.length) {
+        el.tagDistList.innerHTML = `<div class="section-meta">No tags recorded yet.</div>`;
+        return;
+      }
+
+      const maxCount = Math.max(...entries.map(([, c]) => c), 1);
+      el.tagDistList.innerHTML = entries
+        .map(([tag, count]) => {
+          const pct = Math.round((count / maxCount) * 100);
+          return `
+            <div class="tag-bar-row">
+              <span class="tag-bar-name">#${escapeHtml(tag)}</span>
+              <div class="tag-bar-track"><div class="tag-bar-fill" style="width:${pct}%"></div></div>
+              <span class="tag-bar-count tabular">${count}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderFilterChips() {
+      const counts = state.stats.tag_counts || {};
+      const total = state.stats.total_notes ?? 0;
+      const chips = [
+        `<button class="chip ${state.activeTag === "" ? "active" : ""}" data-tag="" type="button">All <span class="chip-count">${total}</span></button>`,
+        ...state.tags.map((tag) => {
+          const active = state.activeTag === tag ? "active" : "";
+          const count = counts[tag] ?? 0;
+          return `<button class="chip ${active}" data-tag="${escapeHtml(tag)}" type="button">#${escapeHtml(tag)} <span class="chip-count">${count}</span></button>`;
+        }),
+      ];
+      el.filterChips.innerHTML = chips.join("");
+    }
+
+    function renderNotes() {
+      if (!state.notes.length) {
+        el.notesContainer.className = "";
+        el.notesContainer.innerHTML = `
+          <div class="glass empty-state">
+            <div class="empty-num">00</div>
+            <div>No notes match your current filter. Create one on the left or reset filters.</div>
+          </div>
+        `;
+        return;
+      }
+
+      el.notesContainer.className = "notes-grid";
+      const totalFiltered = state.notes.length;
+      el.notesContainer.innerHTML = state.notes
+        .map((note, idx) => {
+          const words = countWords(note.body);
+          const chars = (note.body || "").length;
+          const tagsHtml = (note.tags || []).length
+            ? note.tags.map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("")
+            : `<span class="tag-pill">untagged</span>`;
+
+          return `
+            <article class="glass note-card" data-id="${note.id}">
+              <div class="note-card-top">
+                <span class="note-id-badge">#${padId(note.id)}</span>
+                <span class="note-seq">${padId(idx + 1)} / ${padId(totalFiltered)}</span>
+              </div>
+              <h3 class="note-title">${escapeHtml(note.title)}</h3>
+              <p class="note-body">${escapeHtml(note.body || "No body content.")}</p>
+              <div class="note-tags">${tagsHtml}</div>
+              <div class="note-card-foot">
+                <span class="tabular">${words}w · ${chars}c</span>
+                <button class="btn-glass btn-danger" data-delete-id="${note.id}" type="button" style="padding: 4px 10px; font-size: 0.74rem;">Delete</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function render() {
+      renderKpis();
+      renderTagDistribution();
+      renderFilterChips();
+      renderNotes();
+    }
+
+    function openDetailModal(note) {
+      state.selectedNote = note;
+      el.modalIdBadge.textContent = `#${padId(note.id)}`;
+      el.modalTitle.textContent = note.title;
+      el.modalBody.textContent = note.body || "(No body text)";
+      el.modalTags.innerHTML = (note.tags || []).length
+        ? note.tags.map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("")
+        : `<span class="tag-pill">untagged</span>`;
+      const words = countWords(note.body);
+      const chars = (note.body || "").length;
+      el.modalWordCount.textContent = `${words} / ${chars}`;
+      el.modalCreated.textContent = formatShortDate(note.created_at);
+      el.modalUpdated.textContent = formatShortDate(note.updated_at);
+      el.modalTagCount.textContent = `${(note.tags || []).length} ${(note.tags || []).length === 1 ? "tag" : "tags"}`;
+      el.detailModal.classList.add("open");
+    }
+
+    function closeDetailModal() {
+      state.selectedNote = null;
+      el.detailModal.classList.remove("open");
+    }
+
+    async function deleteNoteById(noteId) {
+      const res = await fetch(`/api/notes/${noteId}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Failed to delete note");
+        return;
+      }
+      if (state.selectedNote && state.selectedNote.id === noteId) {
+        closeDetailModal();
+      }
+      showToast(`Deleted note #${padId(noteId)}`);
+      await fetchNotes();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    el.noteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      el.formError.classList.remove("visible");
+      const title = el.noteTitle.value.trim();
+      if (!title) {
+        el.formError.textContent = "Note title cannot be blank.";
+        el.formError.classList.add("visible");
+        el.noteTitle.focus();
+        return;
+      }
+
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          body: el.noteBody.value,
+          tags: el.noteTags.value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        el.formError.textContent = data.error || "Could not save note.";
+        el.formError.classList.add("visible");
+        return;
+      }
+
+      el.noteTitle.value = "";
+      el.noteBody.value = "";
+      el.noteTags.value = "";
+      updateComposerTelemetry();
+      showToast(`Created note #${padId(data.note.id)}`);
+      await fetchNotes();
+    });
+
+    el.noteTitle.addEventListener("input", updateComposerTelemetry);
+    el.noteBody.addEventListener("input", updateComposerTelemetry);
+
+    el.searchInput.addEventListener("input", () => {
+      state.query = el.searchInput.value;
+      fetchNotes();
+    });
+
+    el.clearFilters.addEventListener("click", () => {
+      state.query = "";
+      state.activeTag = "";
+      el.searchInput.value = "";
+      fetchNotes();
+    });
+
+    el.filterChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tag]");
+      if (!btn) return;
+      state.activeTag = btn.dataset.tag || "";
+      fetchNotes();
+    });
+
+    el.notesContainer.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-id]");
+      if (delBtn) {
+        e.stopPropagation();
+        deleteNoteById(Number(delBtn.dataset.deleteId));
+        return;
+      }
+      const card = e.target.closest("[data-id]");
+      if (!card) return;
+      const note = state.notes.find((n) => n.id === Number(card.dataset.id));
+      if (note) openDetailModal(note);
+    });
+
+    el.closeModal.addEventListener("click", closeDetailModal);
+    el.detailModal.addEventListener("click", (e) => {
+      if (e.target === el.detailModal) closeDetailModal();
+    });
+    el.modalDeleteBtn.addEventListener("click", () => {
+      if (state.selectedNote) deleteNoteById(state.selectedNote.id);
+    });
+
+    el.themeToggle.addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      el.themeToggle.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+
+    updateComposerTelemetry();
+    fetchNotes().catch((err) => showToast(err.message));
+  </script>
+</body>
+</html>

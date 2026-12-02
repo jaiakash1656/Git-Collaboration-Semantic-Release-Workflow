@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import io
+import json
 import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from notes_app.cli import main
 from notes_app.models import Note, normalize_tags
 from notes_app.storage import NoteStorage, StorageError
+from notes_app.web import NotesHTTPServer
 
 
 class NoteModelTests(unittest.TestCase):
@@ -263,6 +268,68 @@ class DeleteAndStatsTests(unittest.TestCase):
         code, _, err = self.run_cli("delete", "2")
         self.assertEqual(code, 1)
         self.assertIn("Note #2 not found.", err)
+
+
+class WebUiApiTests(unittest.TestCase):
+    """Tests for the Notes web UI HTML and REST endpoints."""
+
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temp_dir.name) / "notes.json"
+        self.storage = NoteStorage(self.db_path)
+        self.server = NotesHTTPServer(("127.0.0.1", 0), storage=self.storage, quiet=True)
+        self.base_url = f"http://127.0.0.1:{self.server.server_port}"
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+        self.temp_dir.cleanup()
+
+    def _request(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        headers = {"Content-Type": "application/json"} if body is not None else {}
+        req = urllib.request.Request(f"{self.base_url}{path}", data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read().decode("utf-8"))
+
+    def test_serves_liquid_glass_html_page(self) -> None:
+        with urllib.request.urlopen(f"{self.base_url}/") as resp:
+            self.assertEqual(resp.status, 200)
+            html = resp.read().decode("utf-8")
+            self.assertIn("Qevron Notes", html)
+            self.assertIn("backdrop-filter", html)
+
+    def test_crud_and_filter_endpoints(self) -> None:
+        status, payload = self._request("POST", "/api/notes", {"title": "   "})
+        self.assertEqual(status, 400)
+        self.assertIn("blank", payload["error"])
+
+        status, created = self._request(
+            "POST",
+            "/api/notes",
+            {"title": "Glass UI", "body": "Qevron Astro layout", "tags": "ui,glass"},
+        )
+        self.assertEqual(status, 201)
+        note_id = created["note"]["id"]
+
+        status, listed = self._request("GET", "/api/notes?q=Qevron&tag=glass")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(listed["notes"]), 1)
+        self.assertEqual(listed["stats"]["total_notes"], 1)
+
+        status, deleted = self._request("DELETE", f"/api/notes/{note_id}")
+        self.assertEqual(status, 200)
+        self.assertEqual(deleted["deleted"], note_id)
+
+        status, missing = self._request("DELETE", f"/api/notes/{note_id}")
+        self.assertEqual(status, 404)
+        self.assertIn("not found", missing["error"])
 
 
 if __name__ == "__main__":
